@@ -1,0 +1,9 @@
+{
+  "name": "VelvetBite Canteen",
+  "short_name": "VelvetBite",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fdf2f8",
+  "theme_color": "#ec4899",
+  "description": "Pink & Lavender Canteen Management for Web & Mobile"
+}

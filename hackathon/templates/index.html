@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ec4899" />
+  <title>VelvetBite 🌸 Canteen Management</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">🌸</span>
+      <div>
+        <h1>VelvetBite</h1>
+        <p class="subtitle">Pink &amp; Lavender Canteen</p>
+      </div>
+    </div>
+    <div class="topbar-actions" id="topbarActions">
+      <span id="userBadge" class="user-badge hidden"></span>
+      <button id="logoutBtn" class="btn btn-outline hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- AUTHENTICATION VIEW -->
+  <main id="authView" class="container auth-wrapper">
+    <div class="auth-card glass">
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tabStudent" onclick="switchAuthTab('student')">🎓 Student</button>
+        <button class="tab-btn" id="tabAdmin" onclick="switchAuthTab('admin')">🛡️ Admin</button>
+      </div>
+
+      <!-- Student Login / Register -->
+      <div id="studentAuthPanel">
+        <div class="auth-mode-toggle">
+          <button class="pill-btn active" id="btnShowLogin" onclick="toggleStudentMode('login')">Login</button>
+          <button class="pill-btn" id="btnShowRegister" onclick="toggleStudentMode('register')">Register</button>
+        </div>
+
+        <form id="studentLoginForm" onsubmit="handleStudentLogin(event)">
+          <h2>Student Login</h2>
+          <p class="hint">Demo: <b>STU101</b> / <b>pass123</b></p>
+          <label>Roll Number</label>
+          <input type="text" id="stuLoginRoll" placeholder="e.g. STU101" required />
+          <label>Password</label>
+          <input type="password" id="stuLoginPass" placeholder="••••••••" required />
+          <button type="submit" class="btn btn-primary full-width">Enter Canteen 🌸</button>
+        </form>
+
+        <form id="studentRegisterForm" class="hidden" onsubmit="handleStudentRegister(event)">
+          <h2>New Student</h2>
+          <label>Roll Number</label>
+          <input type="text" id="stuRegRoll" placeholder="e.g. STU105" required />
+          <label>Full Name</label>
+          <input type="text" id="stuRegName" placeholder="Your Name" required />
+          <label>College Email</label>
+          <input type="email" id="stuRegEmail" placeholder="you@college.edu" required />
+          <label>Password</label>
+          <input type="password" id="stuRegPass" placeholder="Min 4 characters" required />
+          <button type="submit" class="btn btn-primary full-width">Create Account (₹500 Bonus)</button>
+        </form>
+      </div>
+
+      <!-- Admin Login -->
+      <div id="adminAuthPanel" class="hidden">
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+          <h2>Admin Authentication</h2>
+          <p class="hint">Demo: <b>admin</b> / <b>admin123</b></p>
+          <label>Admin Username</label>
+          <input type="text" id="adminUser" placeholder="admin" required />
+          <label>Password</label>
+          <input type="password" id="adminPass" placeholder="••••••••" required />
+          <button type="submit" class="btn btn-lavender full-width">Unlock Admin Dashboard 🛡️</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- STUDENT DASHBOARD -->
+  <main id="studentView" class="container hidden">
+    <!-- Summary Cards -->
+    <section class="stats-grid">
+      <div class="stat-card pink-grad">
+        <span class="stat-icon">🎓</span>
+        <div>
+          <p class="stat-label">Student Details</p>
+          <h3 id="stuName">—</h3>
+          <small id="stuRoll">—</small>
+        </div>
+      </div>
+      <div class="stat-card lavender-grad">
+        <span class="stat-icon">💳</span>
+        <div>
+          <p class="stat-label">Wallet Balance</p>
+          <h3 id="stuBalance">₹0.00</h3>
+          <small>Ready to order</small>
+        </div>
+      </div>
+      <div class="stat-card pink-soft">
+        <span class="stat-icon">🪑</span>
+        <div>
+          <p class="stat-label">Seats Available</p>
+          <h3 id="stuSeatsCount">0 / 0</h3>
+          <small>Tap a seat below to book</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Student Sections -->
+    <section id="stuSectionMenu" class="dash-section">
+      <div class="section-header">
+        <h2>🍽️ Available Food</h2>
+        <div class="category-pills" id="categoryPills"></div>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+
+      <!-- Floating Cart Bar -->
+      <div id="cartBar" class="cart-bar glass hidden">
+        <div>
+          <strong id="cartCount">0 items</strong>
+          <span id="cartTotal">₹0.00</span>
+        </div>
+        <button class="btn btn-primary" onclick="placeOrder()">Make Order ✨</button>
+      </div>
+    </section>
+
+    <section id="stuSectionSeats" class="dash-section hidden">
+      <div class="section-header">
+        <h2>🪑 Live Seat Availability</h2>
+        <div class="legend">
+          <span class="dot free"></span> Free
+          <span class="dot mine"></span> Your Seat
+          <span class="dot taken"></span> Occupied
+        </div>
+      </div>
+      <div id="seatMap" class="seat-grid"></div>
+    </section>
+
+    <section id="stuSectionOrders" class="dash-section hidden">
+      <div class="section-header">
+        <h2>🧾 Purchased Details</h2>
+      </div>
+      <div id="ordersList" class="orders-list"></div>
+    </section>
+
+    <!-- Mobile & Web Bottom Navigation for Student -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="showStudentTab('menu', this)">🍽️<span>Menu</span></button>
+      <button class="nav-item" onclick="showStudentTab('seats', this)">🪑<span>Seats</span></button>
+      <button class="nav-item" onclick="showStudentTab('orders', this)">🧾<span>Orders</span></button>
+    </nav>
+  </main>
+
+  <!-- ADMIN DASHBOARD -->
+  <main id="adminView" class="container hidden">
+    <section class="stats-grid">
+      <div class="stat-card pink-grad">
+        <span class="stat-icon">👥</span>
+        <div>
+          <p class="stat-label">People Visited</p>
+          <h3 id="admVisitors">0</h3>
+          <small id="admTodayVisitors">0 today</small>
+        </div>
+      </div>
+      <div class="stat-card lavender-grad">
+        <span class="stat-icon">💰</span>
+        <div>
+          <p class="stat-label">Total Revenue</p>
+          <h3 id="admRevenue">₹0</h3>
+          <small id="admOrdersCount">0 orders</small>
+        </div>
+      </div>
+      <div class="stat-card pink-soft">
+        <span class="stat-icon">🪑</span>
+        <div>
+          <p class="stat-label">Available Seats</p>
+          <h3 id="admSeats">0 / 0</h3>
+          <button class="btn-mini" onclick="resetSeats()">Clear All Seats</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin Stack / Stock Booking -->
+    <section id="admSectionStock" class="dash-section">
+      <div class="section-header">
+        <h2>📦 Available Stack &amp; Stack Booking</h2>
+      </div>
+      <div class="card glass add-item-card">
+        <h3>➕ Book / Add New Food Stack</h3>
+        <form class="inline-form" onsubmit="adminAddItem(event)">
+          <input type="text" id="newItemName" placeholder="Food Name" required />
+          <select id="newItemCat">
+            <option value="Meals">Meals</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Beverages">Beverages</option>
+            <option value="Desserts">Desserts</option>
+          </select>
+          <input type="number" id="newItemPrice" placeholder="Price ₹" min="1" required />
+          <input type="number" id="newItemStock" placeholder="Stack Qty" min="1" required />
+          <input type="text" id="newItemEmoji" placeholder="Emoji 🍕" maxlength="4" value="🍽️" />
+          <button type="submit" class="btn btn-primary">Add Stack</button>
+        </form>
+      </div>
+      <div id="adminStockList" class="stock-list"></div>
+    </section>
+
+    <!-- Admin Students & Top-up -->
+    <section id="admSectionStudents" class="dash-section hidden">
+      <div class="section-header">
+        <h2>🎓 Students &amp; Wallet Top-up</h2>
+      </div>
+      <div id="adminStudentsList" class="stock-list"></div>
+    </section>
+
+    <!-- Admin Recent Orders -->
+    <section id="admSectionOrders" class="dash-section hidden">
+      <div class="section-header">
+        <h2>🧾 Recent Purchases</h2>
+      </div>
+      <div id="adminOrdersList" class="orders-list"></div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="showAdminTab('stock', this)">📦<span>Stack</span></button>
+      <button class="nav-item" onclick="showAdminTab('students', this)">🎓<span>Students</span></button>
+      <button class="nav-item" onclick="showAdminTab('orders', this)">🧾<span>Orders</span></button>
+    </nav>
+  </main>
+
+  <!-- CUTE ANIMATED FOODIE CHATBOT -->
+  <div class="foodie-widget">
+    <div id="foodieWindow" class="foodie-window glass hidden">
+      <div class="foodie-header">
+        <div class="foodie-avatar-mini">🧁</div>
+        <div>
+          <strong>Foodie</strong>
+          <small>Online • Instant Answers</small>
+        </div>
+        <button class="close-chat" onclick="toggleFoodie()">✕</button>
+      </div>
+      <div id="foodieMessages" class="foodie-messages">
+        <div class="bot-msg">Hiya! 🌸 I'm <b>Foodie</b>! Ask me about available food, seats, or your balance!</div>
+      </div>
+      <div class="foodie-chips">
+        <button onclick="askFoodieChip('What food is available?')">🍽️ Menu</button>
+        <button onclick="askFoodieChip('How many seats are free?')">🪑 Seats</button>
+        <button onclick="askFoodieChip('What is my balance?')">💳 Balance</button>
+      </div>
+      <form class="foodie-input" onsubmit="sendFoodieMessage(event)">
+        <input type="text" id="foodieInput" placeholder="Ask Foodie anything..." autocomplete="off" />
+        <button type="submit">➤</button>
+      </form>
+    </div>
+
+    <button id="foodieFab" class="foodie-fab" onclick="toggleFoodie()" title="Chat with Foodie!">
+      <div class="foodie-mascot">
+        <div class="mascot-ears"></div>
+        <div class="mascot-face">
+          <div class="eyes"><span></span><span></span></div>
+          <div class="blush"><span></span><span></span></div>
+          <div class="mouth"></div>
+        </div>
+      </div>
+      <span class="foodie-label">Foodie</span>
+    </button>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
